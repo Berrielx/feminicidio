@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Analítico - Observatório Nacional</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <h1>Consciência & Proteção</h1>
+            <nav>
+                <ul>
+                    <li><a href="./index.html" class="active">Informações</a></li>
+                    <li><a href="./painel.html">Formulário</a></li>
+                    <li><a href="./mapa.html">Dashboard</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+<div class="botoes-emergencia-container">
+   <a href="https://www.youtube.com/"
+      target="_blank"
+      id="btn-escape"
+      class="btn-emergencia">
+      Saída Rápida(ESC)
+   </a>
+
+   <a href="https://www.gov.br/mulheres/pt-br/ligue180"
+      target="_blank"
+      class="btn-emergencia btn-policia">
+      Ligue 180
+   </a>
+</div>
+        <main class="main-content">
+            <section id="seletor-regiao" class="welcome-section">
+                <h1>Painel Estatístico Nacional</h1>
+                <p class="subtitle">Selecione uma região macroeconômica para carregar os indicadores analíticos integrados:</p>
+                
+                <div class="regioes-grid">
+                    <button class="btn-regiao active-btn" data-regiao="sudeste">Sudeste</button>
+                    <button class="btn-regiao active-btn" data-regiao="nordeste">Nordeste</button>
+                    <button class="btn-regiao active-btn" data-regiao="norte">Norte</button>
+                    <button class="btn-regiao active-btn" data-regiao="centroeste">Centro-Oeste</button>
+                    <button class="btn-regiao active-btn" data-regiao="sul">Sul</button>
+                </div>
+            </section>
+
+            <div id="painel-dados" class="hidden">
+                <header class="content-header">
+                    <div>
+                        <h1 id="titulo-regiao">Indicadores de Feminicídio — Região</h1>
+                        <p class="subtitle">Análise consolidada baseada nas taxas populacionais oficiais.</p>
+                    </div>
+                    <button id="btn-voltar" class="btn-voltar">🔄 Mudar Região</button>
+                </header>
+
+                <section class="kpi-grid">
+                    <div class="kpi-card animate-card">
+                        <div class="kpi-title">Média Diária Regional</div>
+                        <div class="kpi-value" id="kpi-media">--</div>
+                        <div class="kpi-sub color-danger">Mulheres vitimadas por dia</div>
+                    </div>
+                    <div class="kpi-card animate-card">
+                        <div class="kpi-title">Maior Taxa da Região</div>
+                        <div class="kpi-value" id="kpi-taxa-uf">--</div>
+                        <div class="kpi-sub">Por 100 mil mulheres</div>
+                    </div>
+                    <div class="kpi-card animate-card">
+                        <div class="kpi-title">Maior Volume Absoluto</div>
+                        <div class="kpi-value" id="kpi-volume-uf">--</div>
+                        <div class="kpi-sub">Total acumulado de casos</div>
+                    </div>
+                    <div class="kpi-card animate-card">
+                        <div class="kpi-title">Média Anual Total</div>
+                        <div class="kpi-value" id="kpi-total">--</div>
+                        <div class="kpi-sub">Casos registrados na região</div>
+                    </div>
+                </section>
+
+                <section class="charts-grid">
+                    <div class="chart-card animate-card">
+                        <h3>Taxa de Feminicídio (por 100 mil Mulheres)</h3>
+                        <div class="chart-container">
+                            <canvas id="chartTaxa"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card animate-card">
+                        <h3>Distribuição Proporcional de Casos por Estado</h3>
+                        <div class="chart-container">
+                            <canvas id="chartAbsoluto"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="table-section animate-card">
+                    <h3>Detalhamento Estatístico Local</h3>
+                    <div class="table-wrapper">
+                        <table id="tabela-estados">
+                            <thead>
+                                <tr>
+                                    <th>Estado (UF)</th>
+                                    <th>Casos Anuais Médios</th>
+                                    <th>Taxa (por 100k hab.)</th>
+                                    <th>Nível de Alerta</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-corpo"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="mapa.js"></script>
+</body>
+</html>
