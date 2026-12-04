@@ -11,6 +11,7 @@
   --texto: #39332c;
   --suave: #766b5e;
   --destaque: #8a7154;
+  #canais label, #canais input  #canais button
 }
 
 html { background: var(--fundo); }
