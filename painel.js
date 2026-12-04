@@ -1,5 +1,3 @@
-Painel
- · JS
 // painel.js - Questionário de identificação de sinais (página Formulário)
 // A saída rápida fica em escape.js (carregar nesta página também).
 'use strict';
@@ -47,14 +45,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const LIMITE_ALERTA = 12;
     const LIMITE_URGENTE = 28;
  
-    const MENSAGENS = {
+    const MENSAGENS = { insuficiente: {titulo:'Sem respostas para resumir', classe:'badge-medium', texto:'Não é possível concluir nada. Se precisar de apoio, ligue 180.'},
         poucos: {
-            titulo: 'Poucos sinais nas suas respostas',
+            titulo: 'Nenhum sinal indicado nas respostas dadas',
             classe: 'badge-low',
             texto: 'Isso não significa que está tudo bem nem que você está em segurança. Se algo te preocupa, converse com alguém de confiança ou ligue para o 180.'
         },
         alerta: {
-            titulo: 'Vários sinais de alerta',
+            titulo: 'Sinais relatados',
             classe: 'badge-medium',
             texto: 'Suas respostas indicam situações que merecem atenção. Procure apoio: o 180 orienta e encaminha, e a Delegacia da Mulher (DEAM) pode registrar a ocorrência e pedir medidas protetivas.'
         },
@@ -205,9 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const graves = GRAVES.filter((i) => Number(respostas[i]) >= 1).length;
  
-        let nivel = 'poucos';
-        if (score > LIMITE_URGENTE || graves >= 2) nivel = 'urgente';
-        else if (score > LIMITE_ALERTA || graves >= 1) nivel = 'alerta';
+        let nivel = puladas === totalPassos ? 'insuficiente' : graves >= 1 ? 'urgente' : score > 0 ? 'alerta' : 'poucos';
  
         return { contagem, puladas, nivel };
     }
@@ -216,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const coluna = document.getElementById(idColuna);
         const texto = document.getElementById(idValor);
         if (!coluna || !texto) return;
-        coluna.style.height = `${Math.max(porcentagem, 8)}%`; // evita sumir o texto quando for 0%
+        coluna.style.height = `${porcentagem}%`; // evita sumir o texto quando for 0%
         coluna.style.backgroundColor = cor;
         texto.textContent = `${porcentagem}%`;
     }
@@ -293,6 +289,8 @@ document.addEventListener('DOMContentLoaded', () => {
         renderizarPergunta();
     }
  
+    document.getElementById('risk-form').addEventListener('submit', e => e.preventDefault());
+    window.addEventListener('pageshow', e => { if(e.persisted) refazer(); });
     btnAvancar.addEventListener('click', avancar);
     btnVoltar.addEventListener('click', voltar);
  
@@ -321,5 +319,4 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================
     // 7. INÍCIO
     // =========================================================
-    renderizarPergunta(false);
-});
+    renderizarPergunta(false);});
