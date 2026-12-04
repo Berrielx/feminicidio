@@ -44,24 +44,41 @@ function mostrarEstado(uf) {
     .map(([c, d]) => cardDelegacia(c, d, uf)).join("");
 }
 
-function buscarCidade() {
+
+  function buscarCidade() {
   const uf = $("estado-select").value;
   const texto = $("cidade-input").value;
   const out = $("canais-resultado");
-  if (!uf) { out.textContent = "Selecione o estado primeiro."; return; }
   if (!texto.trim()) { out.textContent = "Digite o nome da sua cidade."; return; }
 
-  const cidades = DELEGACIAS[uf] || {};
-  const achada = Object.keys(cidades).find((c) => norm(c) === norm(texto));
+  const procurar = (sigla) =>
+    Object.keys(DELEGACIAS[sigla] || {}).find((c) => norm(c) === norm(texto));
 
-  if (achada) {
-    out.innerHTML = cardDelegacia(achada, cidades[achada], uf);
-  } else {
-    out.innerHTML = `<div class="card">
-      <p>Não temos o endereço cadastrado para <strong>${esc(texto)}</strong>.</p>
-      <p><a href="${mapaUrl(texto, uf)}" target="_blank" rel="noopener noreferrer">Buscar a Delegacia da Mulher mais próxima no mapa</a></p>
-      <p>Em perigo agora: <a href="tel:190">190</a>. Orientação e denúncia: <a href="tel:180">Ligue 180</a>.</p>
-    </div>`;
+  // 1) no estado escolhido
+  let siglaAchada = uf && procurar(uf) ? uf : null;
+
+  // 2) nos outros estados
+  if (!siglaAchada) {
+    siglaAchada = Object.keys(DELEGACIAS).find((s) => procurar(s)) || null;
+  }
+
+  if (siglaAchada) {
+    const cidade = procurar(siglaAchada);
+    const aviso = siglaAchada !== uf && uf
+      ? `<p><em>${esc(cidade)} fica em ${ESTADOS[siglaAchada]}.</em></p>` : "";
+    $("estado-select").value = siglaAchada;
+    out.innerHTML = aviso + cardDelegacia(cidade, DELEGACIAS[siglaAchada][cidade], siglaAchada);
+    return;
+  }
+
+  // 3) não achou em lugar nenhum: mapa
+  const ufMapa = uf || "";
+  out.innerHTML = `<div class="card">
+    <p>Não temos o endereço cadastrado para <strong>${esc(texto)}</strong>.</p>
+    <p><a href="${mapaUrl(texto, ufMapa)}" target="_blank" rel="noopener noreferrer">Buscar a Delegacia da Mulher mais próxima no mapa</a></p>
+    <p>Em perigo agora: <a href="tel:190">190</a>. Orientação e denúncia: <a href="tel:180">Ligue 180</a>.</p>
+  </div>`;
+}
   }
 }
 
