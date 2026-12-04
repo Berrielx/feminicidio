@@ -1,3 +1,5 @@
+Painel
+ · JS
 // painel.js - Questionário de identificação de sinais (página Formulário)
 // A saída rápida fica em escape.js (carregar nesta página também).
 'use strict';
@@ -321,4 +323,3 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================
     renderizarPergunta(false);
 });
- 
