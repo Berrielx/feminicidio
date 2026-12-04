@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -7,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
 
-    <title>Dashboard | Consciência & Proteção</title>
+    <title>Dashboard | Consciência &amp; Proteção</title>
 
     <link rel="stylesheet" href="style.css">
 
@@ -199,7 +198,20 @@
                 publicados em 2026.
             </p>
 
-            <div class="numeros" id="nacional"></div>
+            <div class="numeros" id="nacional">
+                <div>
+                    <strong>1.470</strong>
+                    Feminicídios
+                </div>
+                <div>
+                    <strong>87.545</strong>
+                    Estupros e estupros de vulnerável
+                </div>
+                <div>
+                    <strong>255.280</strong>
+                    Ameaças
+                </div>
+            </div>
 
             <p>
                 Fonte:
@@ -297,17 +309,37 @@
 
         </section>
 
-        <!-- Estados e regiões -->
+        <!-- Regiões e resumo -->
 
         <section class="estat">
 
-            <h2>Dados por região e estado — 2025</h2>
+            <h2>Dados por região</h2>
 
-            <div class="filtros" id="filtros"></div>
+            <div class="filtros" id="filtros" role="group" aria-label="Filtrar por região">
+                <button type="button" data-regiao="todos" aria-pressed="true">Todas as regiões</button>
+                <button type="button" data-regiao="sudeste" aria-pressed="false">Sudeste</button>
+                <button type="button" data-regiao="nordeste" aria-pressed="false">Nordeste</button>
+                <button type="button" data-regiao="norte" aria-pressed="false">Norte</button>
+                <button type="button" data-regiao="centroeste" aria-pressed="false">Centro-Oeste</button>
+                <button type="button" data-regiao="sul" aria-pressed="false">Sul</button>
+            </div>
 
-            <h3 id="regiao"></h3>
+            <h3 id="regiao">Todas as regiões</h3>
 
-            <div class="numeros" id="totais"></div>
+            <div class="numeros" id="totais">
+                <div>
+                    <strong id="total-anterior">876</strong>
+                    Jan–Jul 2025
+                </div>
+                <div>
+                    <strong id="total-atual">848</strong>
+                    Jan–Jul 2026
+                </div>
+                <div>
+                    <strong id="total-variacao">−3,2%</strong>
+                    Variação no período
+                </div>
+            </div>
 
             <div id="circular"></div>
 
@@ -317,11 +349,10 @@
 
                     <thead>
                         <tr>
-                            <th>UF</th>
-                            <th>Feminicídios</th>
-                            <th>Taxa*</th>
-                            <th>Lesão corporal</th>
-                            <th>Taxa*</th>
+                            <th>Região</th>
+                            <th>Jan–Jul 2025</th>
+                            <th>Jan–Jul 2026</th>
+                            <th>Variação</th>
                         </tr>
                     </thead>
 
@@ -332,28 +363,8 @@
             </div>
 
             <p>
-                * Por 100 mil mulheres.
-
-                No RJ, lesão corporal inclui o total
-                de vítimas mulheres, não apenas
-                contexto doméstico.
-
                 Registros não equivalem ao total
                 de mulheres agredidas.
-            </p>
-
-            <p>
-                Fontes: FBSP,
-
-                <a href="https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.pdf#page=149">
-                    Tabela 21
-                </a>
-
-                e
-
-                <a href="https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.pdf#page=152">
-                    Tabela 24
-                </a>.
             </p>
 
         </section>
@@ -365,8 +376,80 @@
         Consciência &amp; Proteção · 2026
     </footer>
 
-    <script src="mapa.js" defer></script>
     <script src="escape.js" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const regioes = {
+                sudeste: { nome: 'Sudeste', ant: 317, atual: 302 },
+                nordeste: { nome: 'Nordeste', ant: 257, atual: 220 },
+                norte: { nome: 'Norte', ant: 85, atual: 84 },
+                centroeste: { nome: 'Centro-Oeste', ant: 96, atual: 103 },
+                sul: { nome: 'Sul', ant: 121, atual: 139 }
+            };
+
+            const botoes = document.querySelectorAll('#filtros button');
+            const tituloRegiao = document.getElementById('regiao');
+            const totalAnterior = document.getElementById('total-anterior');
+            const totalAtual = document.getElementById('total-atual');
+            const totalVariacao = document.getElementById('total-variacao');
+            const corpoTabela = document.getElementById('estados');
+
+            const formatarVariacao = (ant, atual) => {
+                if (!ant) return '—';
+                const pct = ((atual - ant) / ant) * 100;
+                const sinal = pct > 0 ? '+' : pct < 0 ? '−' : '';
+                return `${sinal}${Math.abs(pct).toFixed(1).replace('.', ',')}%`;
+            };
+
+            const renderizar = (filtro) => {
+                botoes.forEach(btn => {
+                    btn.setAttribute('aria-pressed', String(btn.dataset.regiao === filtro));
+                });
+
+                const itens = filtro === 'todos'
+                    ? Object.values(regioes)
+                    : [regioes[filtro]].filter(Boolean);
+
+                const somaAnt = itens.reduce((acc, item) => acc + item.ant, 0);
+                const somaAtual = itens.reduce((acc, item) => acc + item.atual, 0);
+
+                tituloRegiao.textContent = filtro === 'todos'
+                    ? 'Todas as regiões'
+                    : regioes[filtro].nome;
+
+                totalAnterior.textContent = somaAnt.toLocaleString('pt-BR');
+                totalAtual.textContent = somaAtual.toLocaleString('pt-BR');
+                totalVariacao.textContent = formatarVariacao(somaAnt, somaAtual);
+
+                corpoTabela.replaceChildren();
+
+                itens.forEach(item => {
+                    const tr = document.createElement('tr');
+
+                    const tdNome = document.createElement('td');
+                    tdNome.textContent = item.nome;
+
+                    const tdAnt = document.createElement('td');
+                    tdAnt.textContent = item.ant.toLocaleString('pt-BR');
+
+                    const tdAtual = document.createElement('td');
+                    tdAtual.textContent = item.atual.toLocaleString('pt-BR');
+
+                    const tdVar = document.createElement('td');
+                    tdVar.textContent = formatarVariacao(item.ant, item.atual);
+
+                    tr.append(tdNome, tdAnt, tdAtual, tdVar);
+                    corpoTabela.append(tr);
+                });
+            };
+
+            botoes.forEach(btn => {
+                btn.addEventListener('click', () => renderizar(btn.dataset.regiao));
+            });
+
+            renderizar('todos');
+        });
+    </script>
 
 </body>
 
