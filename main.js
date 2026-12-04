@@ -45,32 +45,75 @@ function mostrarEstado(uf) {
 }
 
 
-  function buscarCidade() {
-  const uf = $("estado-select").value;
-  const texto = $("cidade-input").value;
-  const out = $("canais-resultado");
-  if (!texto.trim()) { out.textContent = "Digite o nome da sua cidade."; return; }
+ (() => {
+  const ESTADOS = { MG: "Minas Gerais", SP: "São Paulo", RJ: "Rio de Janeiro", ES: "Espírito Santo" };
 
-  const procurar = (sigla) =>
-    Object.keys(DELEGACIAS[sigla] || {}).find((c) => norm(c) === norm(texto));
+  // O PRIMEIRO item de cada lista é a delegacia principal (aparece automaticamente)
+  const DELEGACIAS = {
+    ES: [
+      { nome: "DEAM Vitória", cidade: "Vitória", end: "Rua Cândido Portinari, s/nº – Santa Luíza", tel: "(27) 3137-9115" },
+      { nome: "Plantão Especializado da Mulher (24h – Grande Vitória)", cidade: "Vitória", end: "Rua Hermes Curry Carneiro, 350 – Ilha de Santa Maria", tel: "(27) 3323-4045" },
+      { nome: "DEAM Vila Velha", cidade: "Vila Velha", end: "Rua Luciano das Neves, 430 – Prainha", tel: "(27) 3388-2481" },
+      { nome: "DEAM Cariacica", cidade: "Cariacica", end: "BR 262, Km 03 – Vera Cruz", tel: "(27) 3136-3118" },
+      { nome: "DEAM Serra", cidade: "Serra", end: "Rua Sebastião Miranda, 49 – Boa Vista II", tel: "(27) 3255-1171 / 3255-3095" },
+      { nome: "DEAM Colatina", cidade: "Colatina", end: "Rua Benjamin Constant, 110 – Marista", tel: "(27) 3177-7121" },
+      { nome: "DEAM Guarapari", cidade: "Guarapari", end: "Rua Santo Antônio, 313 – Muquiçaba", tel: "(27) 3262-7022" },
+      { nome: "DEAM Aracruz", cidade: "Aracruz", end: "Rua Padre Luiz Parenze, 1.333 – Centro", tel: "(27) 3256-8186" },
+      { nome: "DEAM Cachoeiro de Itapemirim", cidade: "Cachoeiro de Itapemirim", end: "Rua Coelho Melo, 01 – Ibitiquara", tel: "(28) 3155-5080" },
+      { nome: "DEAM São Mateus", cidade: "São Mateus", end: "Rua Eurico Sales, 1.221 – Boa Vista", tel: "(27) 3767-8135" },
+      { nome: "DEAM Linhares", cidade: "Linhares", end: "", tel: "(27) 3752-6108" }
+    ],
+    MG: [
+      { nome: "Casa da Mulher Mineira (Delegacia de Mulheres)", cidade: "Belo Horizonte", end: "Av. Augusto de Lima, 1845 – Centro", tel: "(31) 3330-1758" }
+      // acrescente aqui os outros dados de MG que você já tinha
+    ],
+    SP: [
+      // cole aqui os seus dados atuais de SP (o primeiro será o principal)
+    ],
+    RJ: [
+      // cole aqui os seus dados atuais de RJ (o primeiro será o principal)
+    ]
+  };
 
-  // 1) no estado escolhido
-  let siglaAchada = uf && procurar(uf) ? uf : null;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const mapaUrl = (cidade, uf) =>
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(`Delegacia da Mulher ${cidade} ${ESTADOS[uf]}`);
 
-  // 2) nos outros estados
-  if (!siglaAchada) {
-    siglaAchada = Object.keys(DELEGACIAS).find((s) => procurar(s)) || null;
+  function card(d, uf, destaque) {
+    return `<div class="card${destaque ? " card-principal" : ""}">
+      <strong>${esc(d.nome)}</strong> <small>(${esc(d.cidade)}/${uf})</small>
+      ${d.end ? `<p>${esc(d.end)}</p>` : ""}
+      ${d.tel ? `<p>Tel.: <a href="tel:${d.tel.replace(/[^\d]/g, "")}">${esc(d.tel)}</a></p>` : ""}
+      <a href="${mapaUrl(d.cidade, uf)}" target="_blank" rel="noopener noreferrer">Abrir no mapa</a>
+    </div>`;
   }
 
-  if (siglaAchada) {
-    const cidade = procurar(siglaAchada);
-    const aviso = siglaAchada !== uf && uf
-      ? `<p><em>${esc(cidade)} fica em ${ESTADOS[siglaAchada]}.</em></p>` : "";
-    $("estado-select").value = siglaAchada;
-    out.innerHTML = aviso + cardDelegacia(cidade, DELEGACIAS[siglaAchada][cidade], siglaAchada);
-    return;
+  function mostrarEstado(uf) {
+    const out = $("canais-resultado");
+    if (!uf) { out.innerHTML = ""; return; }
+
+    const lista = DELEGACIAS[uf] || [];
+    if (!lista.length) {
+      out.innerHTML = `<div class="card">
+        <p><a href="${mapaUrl(ESTADOS[uf], uf)}" target="_blank" rel="noopener noreferrer">Buscar Delegacias da Mulher em ${ESTADOS[uf]} no mapa</a></p>
+        <p>Em perigo agora: <a href="tel:190">190</a>. Orientação e denúncia: <a href="tel:180">Ligue 180</a>.</p>
+      </div>`;
+      return;
+    }
+
+    const [principal, ...outras] = lista;
+    out.innerHTML =
+      card(principal, uf, true) +
+      (outras.length
+        ? `<details><summary>Outras delegacias em ${ESTADOS[uf]} (${outras.length})</summary>${outras.map((d) => card(d, uf, false)).join("")}</details>`
+        : "") +
+      `<p>Em perigo agora: <a href="tel:190">190</a>. Orientação e denúncia: <a href="tel:180">Ligue 180</a>.</p>`;
   }
 
+  $("estado-select").addEventListener("change", (e) => mostrarEstado(e.target.value));
+})();
   // 3) não achou em lugar nenhum: mapa
   const ufMapa = uf || "";
   out.innerHTML = `<div class="card">
