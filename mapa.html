@@ -7,25 +7,121 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
 
-    <title>Dashboard</title>
+    <title>Dashboard | Consciência & Proteção</title>
 
     <link rel="stylesheet" href="style.css">
 
     <style>
-        .hidden {
-            display: none !important;
+        main {
+            color: #513b2b;
+            background: #f5efe4;
         }
 
-        .bar-track {
-            height: 14px;
-            background: #eee5f0;
-            border-radius: 6px;
-            overflow: hidden;
+        .estat {
+            border-bottom: 1px solid #cbbba6;
+            padding: 24px 0;
         }
 
-        .bar-track div {
+        .estat h2 {
+            font-family: Georgia, serif;
+        }
+
+        .numeros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin: 18px 0;
+        }
+
+        .numeros div {
+            flex: 1 1 150px;
+        }
+
+        .numeros strong {
+            display: block;
+            font: bold 32px Georgia, serif;
+        }
+
+        .anel {
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            margin: 20px auto;
+        }
+
+        .miolo {
+            width: 68%;
+            height: 68%;
+            border-radius: 50%;
+            background: #f5efe4;
+            display: grid;
+            place-content: center;
+            text-align: center;
+            font: bold 26px Georgia, serif;
+        }
+
+        .legenda {
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .rolagem {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #cbbba6;
+        }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 16px 0;
+        }
+
+        .filtros button {
+            background: transparent;
+            color: #513b2b;
+            border: 1px solid #947455;
+            border-radius: 3px;
+            padding: 9px 15px;
+            cursor: pointer;
+        }
+
+        .filtros button[aria-pressed="true"] {
+            background: #513b2b;
+            color: white;
+        }
+
+        .estat a {
+            color: #63462e;
+            text-decoration: underline;
+        }
+
+        .barra {
+            height: 12px;
+            background: #e8ddcc;
+            margin: 5px 0 14px;
+        }
+
+        .barra span {
+            display: block;
             height: 100%;
-            background: #654276;
+            background: #947455;
+        }
+
+        small {
+            display: block;
         }
     </style>
 </head>
@@ -45,13 +141,15 @@
             Ligue 180
         </a>
 
-        <a class="btn-emergencia btn-policia" href="tel:190">
+        <a class="btn-emergencia btn-policia"
+           href="tel:190">
             190 — Emergência
         </a>
 
     </div>
 
     <header>
+
         <div class="header-container">
 
             <h1>Consciência &amp; Proteção</h1>
@@ -59,17 +157,21 @@
             <nav>
                 <ul>
                     <li>
-                        <a href="index.html">Informações</a>
+                        <a href="index.html">
+                            Informações
+                        </a>
                     </li>
 
                     <li>
-                        <a href="painel.html">Formulário</a>
+                        <a href="painel.html">
+                            Formulário
+                        </a>
                     </li>
 
                     <li>
-                        <a href="mapa.html"
-                           class="active"
-                           aria-current="page">
+                        <a class="active"
+                           aria-current="page"
+                           href="mapa.html">
                             Dashboard
                         </a>
                     </li>
@@ -77,125 +179,195 @@
             </nav>
 
         </div>
+
     </header>
 
     <main>
 
-        <p class="notice">
-            A saída rápida troca a página, mas não apaga
-            o histórico de navegação. Use um dispositivo
-            seguro, se possível.
+        <p>
+            A saída rápida não apaga o histórico de navegação.
         </p>
 
-        <section class="welcome-section" id="seletor-regiao">
+        <!-- Panorama nacional -->
 
-            <h2>Painel estatístico de feminicídios — 2026</h2>
+        <section class="estat">
+
+            <h2>Violência contra a mulher no Brasil</h2>
 
             <p>
-                Selecione uma região para consultar
-                o comparativo de janeiro a julho.
+                Dados consolidados de 2025,
+                publicados em 2026.
             </p>
 
-            <div class="regioes-grid">
+            <div class="numeros" id="nacional"></div>
 
-                <button class="btn-regiao"
-                        data-regiao="sudeste">
-                    Sudeste
-                </button>
-
-                <button class="btn-regiao"
-                        data-regiao="nordeste">
-                    Nordeste
-                </button>
-
-                <button class="btn-regiao"
-                        data-regiao="norte">
-                    Norte
-                </button>
-
-                <button class="btn-regiao"
-                        data-regiao="centroeste">
-                    Centro-Oeste
-                </button>
-
-                <button class="btn-regiao"
-                        data-regiao="sul">
-                    Sul
-                </button>
-
-            </div>
+            <p>
+                Fonte:
+                <a href="https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.pdf#page=16">
+                    20º Anuário Brasileiro de Segurança Pública, p. 16
+                </a>.
+            </p>
 
         </section>
 
-        <section class="hidden" id="painel-dados">
+        <!-- Denúncias e subnotificação -->
 
-            <h2 id="titulo-regiao"></h2>
+        <section class="estat">
 
-            <p class="notice">
-              Base anterior a 2026: Não utilizar apenas a cartilha, procure a delegacia mais próxima."
-            </p>
+            <h2>Busca por proteção policial</h2>
 
-            <button id="btn-voltar">
-                Mudar região
-            </button>
+            <div class="anel"
+                 style="background: conic-gradient(
+                     #947455 93.6%,
+                     #d9c7ad 0
+                 )">
 
-            <div class="kpi-grid" id="kpis"></div>
-
-            <div class="charts-grid">
-
-                <article class="chart-card">
-
-                    <h3>
-                        Comparação regional — 2025 e 2026
-                    </h3>
-
-                    <div id="chartTaxa"></div>
-
-                </article>
-
-                <article class="chart-card">
-
-                    <h3>Participação no total nacional</h3>
-
-                    <div id="chartAbsoluto"></div>
-
-                </article>
+                <div class="miolo">
+                    93,6%
+                </div>
 
             </div>
 
-            <section class="table-section">
+            <p class="legenda">
+                93,6% não buscaram proteção policial
+                · 6,4% complemento percentual
+            </p>
 
-                <h3>Comparativo regional</h3>
+            <p>
+                O Senado estima 29 milhões de vítimas
+                em 12 meses; 26,84 milhões ficaram na
+                lacuna entre violência vivida e busca
+                por proteção policial.
+
+                São estimativas de pesquisa, não
+                contagens de boletins de ocorrência.
+            </p>
+
+            <p>
+                Fonte:
+
+                <a href="https://www12.senado.leg.br/assessoria-de-imprensa/releases/mapa-nacional-da-violencia-de-genero-revela-que-quase-25-milhoes-de-mulheres-optam-por-nao-declarar-situacoes-de-violencia-sofridas">
+                    DataSenado / OMV,
+                    atualização de 26/08/2026
+                </a>.
+
+                <a href="https://www12.senado.leg.br/institucional/omv/mapadaviolencia">
+                    Consultar recortes estaduais
+                </a>.
+            </p>
+
+        </section>
+
+        <!-- Dados parciais de 2026 -->
+
+        <section class="estat">
+
+            <h2>
+                Feminicídios — janeiro a julho de 2026
+            </h2>
+
+            <div class="numeros">
+
+                <div>
+                    <strong>848</strong>
+                    2026
+                </div>
+
+                <div>
+                    <strong>876</strong>
+                    Mesmo período de 2025
+                </div>
+
+                <div>
+                    <strong>−3,2%</strong>
+                    Variação nacional
+                </div>
+
+            </div>
+
+            <div id="comparativo"></div>
+
+            <p>
+                Fonte:
+
+                <a href="https://www.gov.br/mj/pt-br/assuntos/noticias/numero-de-feminicidios-cai-no-brasil-nos-primeiros-sete-meses-de-2026">
+                    MJSP / Sinesp, 21/08/2026
+                </a>.
+            </p>
+
+        </section>
+
+        <!-- Estados e regiões -->
+
+        <section class="estat">
+
+            <h2>Dados por região e estado — 2025</h2>
+
+            <div class="filtros" id="filtros"></div>
+
+            <h3 id="regiao"></h3>
+
+            <div class="numeros" id="totais"></div>
+
+            <div id="circular"></div>
+
+            <div class="rolagem">
 
                 <table>
 
                     <thead>
                         <tr>
-                            <th>Região</th>
-                            <th>2025</th>
-                            <th>2026</th>
-                            <th>Variação</th>
+                            <th>UF</th>
+                            <th>Feminicídios</th>
+                            <th>Taxa*</th>
+                            <th>Lesão corporal</th>
+                            <th>Taxa*</th>
                         </tr>
                     </thead>
 
-                    <tbody id="tabela-corpo"></tbody>
+                    <tbody id="estados"></tbody>
 
                 </table>
 
-            </section>
+            </div>
+
+            <p>
+                * Por 100 mil mulheres.
+
+                No RJ, lesão corporal inclui o total
+                de vítimas mulheres, não apenas
+                contexto doméstico.
+
+                Registros não equivalem ao total
+                de mulheres agredidas.
+            </p>
+
+            <p>
+                Fontes: FBSP,
+
+                <a href="https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.pdf#page=149">
+                    Tabela 21
+                </a>
+
+                e
+
+                <a href="https://forumseguranca.org.br/wp-content/uploads/2026/07/anuario-2026.pdf#page=152">
+                    Tabela 24
+                </a>.
+            </p>
 
         </section>
 
     </main>
 
     <footer>
-        Projeto de Extensão — Consciência &amp; Proteção · 2026
+        Projeto de Extensão —
+        Consciência &amp; Proteção · 2026
     </footer>
 
-    <script src="mapa.js"></script>
-    <script src="escape.js"></script>
+    <script src="mapa.js" defer></script>
+    <script src="escape.js" defer></script>
 
 </body>
 
 </html>
-
