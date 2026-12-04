@@ -1,1 +1,254 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Dashboard</title><link rel="stylesheet" href="style.css"></head><body><div class="botoes-emergencia-container"><a href="https://www.google.com.br/" id="btn-escape" class="btn-emergencia" rel="noreferrer">Saída rápida (ESC)</a><a href="tel:180" class="btn-emergencia">Ligue 180</a><a href="tel:190" class="btn-emergencia btn-policia">190 — Emergência</a></div><header><div class="header-container"><h1>Consciência &amp; Proteção</h1><nav><ul><li><a href="index.html">Informações</a></li><li><a href="painel.html">Formulário</a></li><li><a href="mapa.html" class="active" aria-current="page">Dashboard</a></li></ul></nav></div></header><main><p class="notice">A saída rápida troca a página, mas não apaga o histórico de navegação. Use um dispositivo seguro, se possível.</p><section id="seletor-regiao" class="welcome-section"><h2>Painel estatístico demonstrativo</h2><p>Selecione uma região.</p><div class="regioes-grid"><button class="btn-regiao" data-regiao="sudeste">Sudeste</button><button class="btn-regiao" data-regiao="nordeste">Nordeste</button><button class="btn-regiao" data-regiao="norte">Norte</button><button class="btn-regiao" data-regiao="centroeste">Centro-Oeste</button><button class="btn-regiao" data-regiao="sul">Sul</button></div></section><section id="painel-dados" class="hidden"><h2 id="titulo-regiao"></h2><p class="notice">Dados demonstrativos, sem fonte ou ano confirmado. Totais apenas dos estados incluídos.</p><button id="btn-voltar">Mudar região</button><div class="kpi-grid" id="kpis"></div><div class="charts-grid"><article class="chart-card"><h3>Taxa por 100 mil mulheres (exemplo)</h3><div id="chartTaxa"></div></article><article class="chart-card"><h3>Proporção de casos (exemplo)</h3><div id="chartAbsoluto"></div></article></div><section class="table-section"><h3>Detalhamento</h3><table><thead><tr><th>UF</th><th>Casos</th><th>Taxa</th></tr></thead><tbody id="tabela-corpo"></tbody></table></section></section></main><footer>Projeto de Extensão — Consciência &amp; Proteção · 2026</footer><script src="mapa.js"></script><script src="escape.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <meta name="referrer" content="no-referrer">
+
+    <title>Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <div class="botoes-emergencia-container">
+
+        <a href="https://www.google.com.br/"
+           id="btn-escape"
+           class="btn-emergencia"
+           rel="noreferrer">
+            Saída rápida (ESC)
+        </a>
+
+        <a href="tel:180" class="btn-emergencia">
+            Ligue 180
+        </a>
+
+        <a href="tel:190"
+           class="btn-emergencia btn-policia">
+            190 — Emergência
+        </a>
+
+    </div>
+
+    <header>
+
+        <div class="header-container">
+
+            <h1>Consciência &amp; Proteção</h1>
+
+            <nav>
+
+                <ul>
+
+                    <li>
+                        <a href="index.html">
+                            Informações
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="painel.html">
+                            Formulário
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="mapa.html"
+                           class="active"
+                           aria-current="page">
+                            Dashboard
+                        </a>
+                    </li>
+
+                </ul>
+
+            </nav>
+
+        </div>
+
+    </header>
+
+    <main>
+
+        <p class="notice">
+            A saída rápida troca a página, mas não apaga
+            o histórico de navegação. Use um dispositivo
+            seguro, se possível.
+        </p>
+
+        <section id="seletor-regiao"
+                 class="welcome-section">
+
+            <h2>Painel Estatístico de Feminicídios — 2026</h2>
+
+            <p>
+                Entre janeiro e julho de 2026, o Brasil
+                registrou 848 vítimas de feminicídio,
+                uma média de 4 vítimas por dia.
+                No mesmo período de 2025, foram registradas
+                876 vítimas, representando uma redução
+                de 3,2%.
+            </p>
+
+            <p>
+                Selecione uma região para consultar os
+                registros por estado e a comparação com
+                o mesmo período de 2025.
+            </p>
+
+            <p class="notice">
+
+                Fonte:
+
+                <a href="https://www.gov.br/mj/pt-br/assuntos/noticias/numero-de-feminicidios-cai-no-brasil-nos-primeiros-sete-meses-de-2026"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    Ministério da Justiça e Segurança Pública
+                    — Sinesp, 2026
+
+                </a>.
+
+                Dados parciais de janeiro a julho de 2026,
+                sujeitos a atualizações.
+
+            </p>
+
+            <div class="regioes-grid">
+
+                <button class="btn-regiao"
+                        data-regiao="sudeste">
+                    Sudeste
+                </button>
+
+                <button class="btn-regiao"
+                        data-regiao="nordeste">
+                    Nordeste
+                </button>
+
+                <button class="btn-regiao"
+                        data-regiao="norte">
+                    Norte
+                </button>
+
+                <button class="btn-regiao"
+                        data-regiao="centroeste">
+                    Centro-Oeste
+                </button>
+
+                <button class="btn-regiao"
+                        data-regiao="sul">
+                    Sul
+                </button>
+
+            </div>
+
+        </section>
+
+        <section id="painel-dados" class="hidden">
+
+            <h2 id="titulo-regiao"></h2>
+
+            <p class="notice">
+
+                Período: janeiro a julho de 2026.
+
+                Fonte:
+
+                <a href="https://www.gov.br/mj/pt-br/assuntos/noticias/numero-de-feminicidios-cai-no-brasil-nos-primeiros-sete-meses-de-2026"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    Ministério da Justiça e Segurança Pública
+                    — Sinesp
+
+                </a>.
+
+                A média diária considera os 212 dias
+                do período analisado. Os dados podem
+                sofrer atualizações.
+
+            </p>
+
+            <button id="btn-voltar">
+                Mudar região
+            </button>
+
+            <div class="kpi-grid" id="kpis"></div>
+
+            <div class="charts-grid">
+
+                <article class="chart-card">
+
+                    <h3>Vítimas de feminicídio por estado</h3>
+
+                    <div id="chartTaxa"></div>
+
+                </article>
+
+                <article class="chart-card">
+
+                    <h3>Proporção dos casos da região</h3>
+
+                    <div id="chartAbsoluto"></div>
+
+                </article>
+
+            </div>
+
+            <section class="table-section">
+
+                <h3>Comparativo de feminicídios</h3>
+
+                <p>Janeiro a julho de cada ano.</p>
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>UF</th>
+
+                            <th>Vítimas em 2026</th>
+
+                            <th>Vítimas em 2025</th>
+
+                            <th>Variação (%)</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="tabela-corpo"></tbody>
+
+                </table>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        Projeto de Extensão — Consciência &amp; Proteção · 2026
+
+    </footer>
+
+    <script src="mapa.js"></script>
+
+    <script src="escape.js"></script>
+
+</body>
+
+</html>
