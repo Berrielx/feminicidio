@@ -234,13 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
             // Participação de cada estado no total regional.
-            grafico(
-                'chartAbsoluto',
-                rows,
-                1,
-                total,
-                true
-            );
+          graficoCircular('chartAbsoluto', rows, total);
 
             $('seletor-regiao').classList.add('hidden');
             $('painel-dados').classList.remove('hidden');
