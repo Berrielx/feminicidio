@@ -1,64 +1,24 @@
 
 'use strict';
 
-// Fonte: Ministério da Justiça e Segurança Pública (Sinesp).
-// Período: janeiro a julho de 2025 e 2026.
-// Formato: [Estado, vítimas em 2026, vítimas em 2025].
+// Base anterior de janeiro a julho.
+// Dados ainda não validados em fonte oficial.
 
 const dados = {
-    sudeste: [
-        ["SP", 151, 153],
-        ["MG", 79, 93],
-        ["RJ", 54, 53],
-        ["ES", 18, 18]
-    ],
-
-    nordeste: [
-        ["BA", 63, 56],
-        ["CE", 24, 29],
-        ["PE", 45, 57],
-        ["MA", 19, 33],
-        ["PB", 18, 23],
-        ["AL", 12, 14],
-        ["PI", 12, 28],
-        ["RN", 14, 10],
-        ["SE", 13, 7]
-    ],
-
-    norte: [
-        ["PA", 42, 36],
-        ["AM", 13, 9],
-        ["RO", 6, 17],
-        ["AC", 3, 5],
-        ["AP", 9, 6],
-        ["RR", 3, 5],
-        ["TO", 8, 7]
-    ],
-
-    centroeste: [
-        ["MT", 26, 32],
-        ["GO", 49, 30],
-        ["MS", 17, 18],
-        ["DF", 11, 16]
-    ],
-
-    sul: [
-        ["PR", 61, 49],
-        ["RS", 46, 46],
-        ["SC", 32, 26]
-    ]
+    sudeste: [317, 302],
+    nordeste: [257, 220],
+    norte: [85, 84],
+    centroeste: [96, 103],
+    sul: [121, 139]
 };
 
 const nomes = {
-    sudeste: "Sudeste",
-    nordeste: "Nordeste",
-    norte: "Norte",
-    centroeste: "Centro-Oeste",
-    sul: "Sul"
+    sudeste: 'Sudeste',
+    nordeste: 'Nordeste',
+    norte: 'Norte',
+    centroeste: 'Centro-Oeste',
+    sul: 'Sul'
 };
-
-// Janeiro a julho de 2026: 212 dias.
-const diasPeriodo = 212;
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -68,193 +28,228 @@ document.addEventListener('DOMContentLoaded', () => {
         maximumFractionDigits: 2
     });
 
-    function variacao(atual, anterior) {
-        if (anterior === 0) return null;
-        return ((atual - anterior) / anterior) * 100;
-    }
+    const seletor = $('seletor-regiao');
+    const painel = $('painel-dados');
 
-    function formatarVariacao(valor) {
-        if (valor === null) return 'Não disponível';
+    const chart1 = $('chartTaxa');
+    const chart2 = $('chartAbsoluto');
 
-        return (valor > 0 ? '+' : '') +
-            fmt(valor) + '%';
-    }
+    if (![
+        seletor,
+        painel,
+        chart1,
+        chart2,
+        $('kpis'),
+        $('titulo-regiao'),
+        $('tabela-corpo'),
+        $('btn-voltar')
+    ].every(Boolean)) return;
 
-    // Gráfico de barras.
-    function grafico(id, rows, index, denom, percent) {
+    // Seleção das regiões
 
-        const root = $(id);
-
-        if (!root) return;
-
-        root.replaceChildren();
-
-        for (const row of rows) {
-
-            const line = document.createElement('div');
-            line.className = 'bar-row';
-
-            const label = document.createElement('span');
-
-            const proporcao = denom > 0
-                ? row[index] / denom * 100
-                : 0;
-
-            label.textContent =
-                row[0] + ' · ' +
-                fmt(percent ? proporcao : row[index]) +
-                (percent ? '%' : '');
-
-            const track = document.createElement('div');
-            track.className = 'bar-track';
-
-            const bar = document.createElement('div');
-            bar.style.width = proporcao + '%';
-
-            track.append(bar);
-            line.append(label, track);
-            root.append(line);
-        }
-    }
-
-    // Seleção das regiões.
-    const botoes = document.querySelectorAll('.btn-regiao');
-
-    botoes.forEach(botao => {
+    document.querySelectorAll('.btn-regiao')
+        .forEach(botao => {
 
         botao.addEventListener('click', () => {
 
             const key = botao.dataset.regiao;
-            const rows = dados[key];
 
-            if (!rows || !rows.length) return;
+            if (!dados[key]) return;
 
-            const total = rows.reduce(
-                (soma, estado) => soma + estado[1], 0
-            );
+            const [anterior, total] = dados[key];
 
-            const totalAnterior = rows.reduce(
-                (soma, estado) => soma + estado[2], 0
-            );
+            const variacao =
+                (total / anterior - 1) * 100;
 
-            const maxCasos = Math.max(
-                ...rows.map(estado => estado[1])
-            );
+            const pct = total / 848 * 100;
 
-            const estadosMaiorVolume = rows
-                .filter(estado => estado[1] === maxCasos)
-                .map(estado => estado[0])
-                .join(' / ');
-
-            const percentual = variacao(
-                total, totalAnterior
-            );
-
-            // Título.
             $('titulo-regiao').textContent =
-                'Região ' + nomes[key] + ' — 2026';
+                nomes[key] + ' — 2026';
 
-            // Indicadores.
+            // Indicadores do dashboard
+
             $('kpis').replaceChildren();
 
             const indicadores = [
+
                 [
                     'Média diária',
-                    fmt(total / diasPeriodo)
+                    fmt(total / 212)
                 ],
+
                 [
-                    'Variação em relação a 2025',
-                    formatarVariacao(percentual)
+                    'Variação frente a 2025',
+                    fmt(variacao) + '%'
                 ],
+
                 [
-                    'Maior número de vítimas',
-                    estadosMaiorVolume + ' · ' + fmt(maxCasos)
+                    'Participação nacional',
+                    fmt(pct) + '%'
                 ],
+
                 [
-                    'Total regional em 2026',
+                    'Total regional',
                     fmt(total)
                 ]
+
             ];
 
             for (const [label, value] of indicadores) {
 
                 const card = document.createElement('div');
+
                 card.className = 'kpi-card';
 
                 const titulo = document.createElement('div');
+
                 titulo.className = 'kpi-title';
                 titulo.textContent = label;
 
                 const valor = document.createElement('div');
+
                 valor.className = 'kpi-value';
                 valor.textContent = value;
 
                 card.append(titulo, valor);
+
                 $('kpis').append(card);
+
             }
 
-            // Tabela de estados.
-            $('tabela-corpo').replaceChildren();
+            // Gráfico de barras
 
-            for (const estado of rows) {
+            chart1.replaceChildren();
 
-                const tr = document.createElement('tr');
+            for (const [ano, n] of [
+                [2025, anterior],
+                [2026, total]
+            ]) {
 
-                const valores = [
-                    estado[0],
-                    estado[1],
-                    estado[2],
-                    formatarVariacao(
-                        variacao(estado[1], estado[2])
-                    )
-                ];
+                const line = document.createElement('div');
 
-                for (const valor of valores) {
+                line.className = 'bar-row';
 
-                    const td = document.createElement('td');
+                const label = document.createElement('span');
 
-                    td.textContent =
-                        typeof valor === 'number'
-                            ? fmt(valor)
-                            : valor;
+                label.textContent = ano + ' · ' + n;
 
-                    tr.append(td);
-                }
+                const track = document.createElement('div');
 
-                $('tabela-corpo').append(tr);
+                track.className = 'bar-track';
+
+                const bar = document.createElement('div');
+
+                bar.style.width =
+                    n / Math.max(anterior, total) * 100 + '%';
+
+                track.append(bar);
+
+                line.append(label, track);
+
+                chart1.append(line);
+
             }
 
-            // Número de vítimas por estado.
-            grafico(
-                'chartTaxa',
-                rows,
-                1,
-                maxCasos,
-                false
-            );
+            // Gráfico circular
 
-            // Participação de cada estado no total regional.
-          graficoCircular('chartAbsoluto', rows, total);
+            chart2.replaceChildren();
 
-            $('seletor-regiao').classList.add('hidden');
-            $('painel-dados').classList.remove('hidden');
+            const circle = document.createElement('div');
+
+            circle.style.cssText = `
+                width: min(220px, 100%);
+                aspect-ratio: 1;
+                border-radius: 50%;
+                margin: 20px auto;
+                display: grid;
+                place-items: center;
+                background: conic-gradient(
+                    #673ab7 ${pct}%,
+                    #e2d7f2 0
+                );
+            `;
+
+            const center = document.createElement('div');
+
+            center.style.cssText = `
+                width: 65%;
+                aspect-ratio: 1;
+                border-radius: 50%;
+                background: white;
+                color: #512da8;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            `;
+
+            const strong = document.createElement('strong');
+
+            strong.style.fontSize = '30px';
+
+            strong.textContent = fmt(pct) + '%';
+
+            const small = document.createElement('span');
+
+            small.textContent = total + ' de 848';
+
+            center.append(strong, small);
+
+            circle.append(center);
+
+            chart2.append(circle);
+
+            // Legenda do gráfico circular
+
+            const legend = document.createElement('p');
+
+            legend.textContent =
+                nomes[key] + ' — ' + fmt(pct) + '% | ' +
+                'Demais regiões — ' + fmt(100 - pct) + '%';
+
+            chart2.append(legend);
+
+            // Tabela de informações
+
+            const tr = document.createElement('tr');
+
+            const valores = [
+                nomes[key],
+                anterior,
+                total,
+                fmt(variacao) + '%'
+            ];
+
+            for (const valor of valores) {
+
+                const td = document.createElement('td');
+
+                td.textContent = valor;
+
+                tr.append(td);
+
+            }
+
+            $('tabela-corpo').replaceChildren(tr);
+
+            // Exibir dashboard
+
+            seletor.classList.add('hidden');
+
+            painel.classList.remove('hidden');
 
         });
 
     });
 
-    // Botão de voltar.
-    const btnVoltar = $('btn-voltar');
+    // Botão para mudar de região
 
-    if (btnVoltar) {
+    $('btn-voltar').addEventListener('click', () => {
 
-        btnVoltar.addEventListener('click', () => {
+        painel.classList.add('hidden');
 
-            $('painel-dados').classList.add('hidden');
-            $('seletor-regiao').classList.remove('hidden');
+        seletor.classList.remove('hidden');
 
-        });
-    }
+    });
 
 });
-
