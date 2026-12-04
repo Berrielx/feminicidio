@@ -320,3 +320,4 @@ document.addEventListener('DOMContentLoaded', () => {
     // 7. INÍCIO
     // =========================================================
     renderizarPergunta(false);});
+
