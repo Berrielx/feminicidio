@@ -1,47 +1,51 @@
 
 'use strict';
 
+// Fonte: Ministério da Justiça e Segurança Pública (Sinesp).
+// Período: janeiro a julho de 2025 e 2026.
+// Formato: [Estado, vítimas em 2026, vítimas em 2025].
+
 const dados = {
     sudeste: [
-        ["SP", 270, 1.1],
-        ["MG", 177, 1.6],
-        ["RJ", 105, 1.2],
-        ["ES", 35, 1.7]
+        ["SP", 151, 153],
+        ["MG", 79, 93],
+        ["RJ", 54, 53],
+        ["ES", 18, 18]
     ],
 
     nordeste: [
-        ["BA", 102, 1.3],
-        ["CE", 47, 1.0],
-        ["PE", 88, 1.8],
-        ["MA", 51, 1.4],
-        ["PB", 36, 1.7],
-        ["AL", 30, 1.8],
-        ["PI", 37, 2.1],
-        ["RN", 19, 1.1],
-        ["SE", 15, 1.3]
+        ["BA", 63, 56],
+        ["CE", 24, 29],
+        ["PE", 45, 57],
+        ["MA", 19, 33],
+        ["PB", 18, 23],
+        ["AL", 12, 14],
+        ["PI", 12, 28],
+        ["RN", 14, 10],
+        ["SE", 13, 7]
     ],
 
     norte: [
-        ["PA", 65, 1.5],
-        ["AM", 20, 0.9],
-        ["RO", 25, 2.9],
-        ["AC", 14, 3.2],
-        ["AP", 9, 2.2],
-        ["RR", 6, 1.7],
-        ["TO", 20, 2.5]
+        ["PA", 42, 36],
+        ["AM", 13, 9],
+        ["RO", 6, 17],
+        ["AC", 3, 5],
+        ["AP", 9, 6],
+        ["RR", 3, 5],
+        ["TO", 8, 7]
     ],
 
     centroeste: [
-        ["MT", 53, 2.7],
-        ["GO", 59, 1.6],
-        ["MS", 39, 2.6],
-        ["DF", 29, 1.9]
+        ["MT", 26, 32],
+        ["GO", 49, 30],
+        ["MS", 17, 18],
+        ["DF", 11, 16]
     ],
 
     sul: [
-        ["PR", 87, 1.4],
-        ["RS", 80, 1.4],
-        ["SC", 53, 1.3]
+        ["PR", 61, 49],
+        ["RS", 46, 46],
+        ["SC", 32, 26]
     ]
 };
 
@@ -53,6 +57,9 @@ const nomes = {
     sul: "Sul"
 };
 
+// Janeiro a julho de 2026: 212 dias.
+const diasPeriodo = 212;
+
 document.addEventListener('DOMContentLoaded', () => {
 
     const $ = id => document.getElementById(id);
@@ -61,7 +68,19 @@ document.addEventListener('DOMContentLoaded', () => {
         maximumFractionDigits: 2
     });
 
-    // Renderização dos gráficos
+    function variacao(atual, anterior) {
+        if (anterior === 0) return null;
+        return ((atual - anterior) / anterior) * 100;
+    }
+
+    function formatarVariacao(valor) {
+        if (valor === null) return 'Não disponível';
+
+        return (valor > 0 ? '+' : '') +
+            fmt(valor) + '%';
+    }
+
+    // Gráfico de barras.
     function grafico(id, rows, index, denom, percent) {
 
         const root = $(id);
@@ -98,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Seleção das regiões
+    // Seleção das regiões.
     const botoes = document.querySelectorAll('.btn-regiao');
 
     botoes.forEach(botao => {
@@ -114,47 +133,45 @@ document.addEventListener('DOMContentLoaded', () => {
                 (soma, estado) => soma + estado[1], 0
             );
 
-            const maxTaxa = Math.max(
-                ...rows.map(estado => estado[2])
+            const totalAnterior = rows.reduce(
+                (soma, estado) => soma + estado[2], 0
             );
 
             const maxCasos = Math.max(
                 ...rows.map(estado => estado[1])
             );
 
-            // Considera possíveis empates
-            const estadosMaiorTaxa = rows
-                .filter(estado => estado[2] === maxTaxa)
-                .map(estado => estado[0])
-                .join(' / ');
-
             const estadosMaiorVolume = rows
                 .filter(estado => estado[1] === maxCasos)
                 .map(estado => estado[0])
                 .join(' / ');
 
-            // Título da região
-            $('titulo-regiao').textContent =
-                'Região ' + nomes[key];
+            const percentual = variacao(
+                total, totalAnterior
+            );
 
-            // Indicadores
+            // Título.
+            $('titulo-regiao').textContent =
+                'Região ' + nomes[key] + ' — 2026';
+
+            // Indicadores.
             $('kpis').replaceChildren();
 
             const indicadores = [
                 [
                     'Média diária',
-                    fmt(total / 365)
+                    fmt(total / diasPeriodo)
                 ],
                 [
-                    'Maior taxa',
-                    estadosMaiorTaxa + ' · ' + fmt(maxTaxa)
+                    'Variação em relação a 2025',
+                    formatarVariacao(percentual)
                 ],
                 [
-                    'Maior volume',
+                    'Maior número de vítimas',
                     estadosMaiorVolume + ' · ' + fmt(maxCasos)
                 ],
                 [
-                    'Total regional',
+                    'Total regional em 2026',
                     fmt(total)
                 ]
             ];
@@ -176,14 +193,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 $('kpis').append(card);
             }
 
-            // Tabela de estados
+            // Tabela de estados.
             $('tabela-corpo').replaceChildren();
 
             for (const estado of rows) {
 
                 const tr = document.createElement('tr');
 
-                for (const valor of estado) {
+                const valores = [
+                    estado[0],
+                    estado[1],
+                    estado[2],
+                    formatarVariacao(
+                        variacao(estado[1], estado[2])
+                    )
+                ];
+
+                for (const valor of valores) {
 
                     const td = document.createElement('td');
 
@@ -198,16 +224,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 $('tabela-corpo').append(tr);
             }
 
-            // Gráfico de taxas
+            // Número de vítimas por estado.
             grafico(
                 'chartTaxa',
                 rows,
-                2,
-                maxTaxa,
+                1,
+                maxCasos,
                 false
             );
 
-            // Gráfico proporcional de casos
+            // Participação de cada estado no total regional.
             grafico(
                 'chartAbsoluto',
                 rows,
@@ -216,7 +242,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 true
             );
 
-            // Exibir dashboard
             $('seletor-regiao').classList.add('hidden');
             $('painel-dados').classList.remove('hidden');
 
@@ -224,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     });
 
-    // Botão de voltar
+    // Botão de voltar.
     const btnVoltar = $('btn-voltar');
 
     if (btnVoltar) {
@@ -238,3 +263,4 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
 });
+
