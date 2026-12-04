@@ -1,7 +1,11 @@
+// painel.js - Questionário de identificação de sinais (página Formulário)
+// A saída rápida fica em escape.js (carregar nesta página também).
+'use strict';
+ 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log("[SISTEMA] Painel unificado carregado com gráficos dinâmicos.");
-
-    // 1. Banco de dados com as 20 perguntas completas
+    // =========================================================
+    // 1. DADOS E REGRAS
+    // =========================================================
     const perguntas = [
         "O seu parceiro controla ou tenta decidir as roupas que você veste?",
         "Ele demonstra ciúme excessivo de amigos, colegas de trabalho ou familiares?",
@@ -24,215 +28,297 @@ document.addEventListener('DOMContentLoaded', () => {
         "Ele faz você se sentir incapaz, dependente ou culpada pelos problemas do casal?",
         "Você sente medo constante das reações do seu parceiro no dia a dia?"
     ];
-
-    let perguntaAtual = 0;
-    const totalPassos = perguntas.length;
-    const respostasUsuario = new Array(totalPassos).fill(null);
-
-    // Mapeamento de Elementos do DOM
+ 
+    const OPCOES = [
+        { valor: '0', texto: 'Não' },
+        { valor: '1', texto: 'Raramente' },
+        { valor: '2', texto: 'Às vezes' },
+        { valor: '3', texto: 'Frequentemente' },
+        { valor: 'pular', texto: 'Prefiro não responder' }
+    ];
+ 
+    // REGRA PROVISÓRIA: validar com profissional da área e com o formulário oficial (Fonar).
+    // Perguntas de gravidade (posição na lista acima): coerção sexual, ameaça,
+    // perseguição, agressão física e medo constante. Qualquer resposta diferente
+    // de "Não" nelas já aciona o alerta, não importa a soma dos pontos.
+    const GRAVES = [4, 9, 13, 14, 19];
+    const LIMITE_ALERTA = 12;
+    const LIMITE_URGENTE = 28;
+ 
+    const MENSAGENS = {
+        poucos: {
+            titulo: 'Poucos sinais nas suas respostas',
+            classe: 'badge-low',
+            texto: 'Isso não significa que está tudo bem nem que você está em segurança. Se algo te preocupa, converse com alguém de confiança ou ligue para o 180.'
+        },
+        alerta: {
+            titulo: 'Vários sinais de alerta',
+            classe: 'badge-medium',
+            texto: 'Suas respostas indicam situações que merecem atenção. Procure apoio: o 180 orienta e encaminha, e a Delegacia da Mulher (DEAM) pode registrar a ocorrência e pedir medidas protetivas.'
+        },
+        urgente: {
+            titulo: 'Sinais graves: procure ajuda',
+            classe: 'badge-high',
+            texto: 'Suas respostas indicam situações graves. Se você estiver em perigo agora, ligue 190. Você também pode ligar para o 180 ou ir a uma Delegacia, de preferência acompanhada de alguém de confiança.'
+        }
+    };
+ 
+    const NOTA = 'Este questionário é educativo e não substitui o atendimento de profissionais.';
+ 
+    // =========================================================
+    // 2. PRIVACIDADE: nada é guardado no navegador
+    // =========================================================
+    // Versões antigas gravavam data e nível de risco em localStorage, legível por
+    // qualquer pessoa com acesso ao aparelho. Apaga o que tiver ficado.
+    try { localStorage.removeItem('historico_simulacoes'); } catch (_) { /* storage bloqueado */ }
+    const secaoHistorico = document.getElementById('historico-consultas');
+    if (secaoHistorico) secaoHistorico.remove();
+ 
+    // =========================================================
+    // 3. ELEMENTOS
+    // =========================================================
+    const quiz = document.querySelector('.quiz-container');
     const target = document.getElementById('questions-target');
     const txtPassoAtual = document.getElementById('current-step-text');
     const txtTotalPassos = document.getElementById('total-steps-text');
     const barraProgresso = document.getElementById('quiz-progress');
     const btnVoltar = document.getElementById('btn-prev-question');
     const btnAvancar = document.getElementById('btn-next-question');
-
+    const dash = document.getElementById('dashboard-section');
+    const badge = document.getElementById('risk-result');
+    const conselho = document.getElementById('risk-advice');
+ 
+    const totalPassos = perguntas.length;
+    const respostas = new Array(totalPassos).fill(null);
+    let perguntaAtual = 0;
+ 
     if (txtTotalPassos) txtTotalPassos.textContent = totalPassos;
-
-    // Função para renderizar a pergunta atual na tela
-    function renderizarPergunta() {
-        if (!target) return;
-        target.innerHTML = '';
-
-        const divQuestao = document.createElement('div');
-        divQuestao.className = 'questao-card animated-fade';
-        divQuestao.innerHTML = `
-            <p class="questao-texto"><strong>${perguntaAtual + 1}. ${perguntas[perguntaAtual]}</strong></p>
-            <div class="alternativas-container">
-                <label class="radio-option"><input type="radio" name="q" value="0"> Não Presente</label>
-                <label class="radio-option"><input type="radio" name="q" value="1"> Raramente</label>
-                <label class="radio-option"><input type="radio" name="q" value="2"> Sim / Atos Atuais</label>
-                <label class="radio-option"><input type="radio" name="q" value="3"> Frequentemente</label>
-            </div>
-        `;
-        target.appendChild(divQuestao);
-
-        // Atualiza indicadores de progresso
-        if (txtPassoAtual) txtPassoAtual.textContent = perguntaAtual + 1;
-        if (barraProgresso) {
-            const progresso = ((perguntaAtual + 1) / totalPassos) * 100;
-            barraProgresso.style.width = `${progresso}%`;
-        }
-
-        // Resgata resposta anterior caso o usuário tenha voltado
-        if (respostasUsuario[perguntaAtual] !== null) {
-            const radio = divQuestao.querySelector(`input[value="${respostasUsuario[perguntaAtual]}"]`);
-            if (radio) radio.checked = true;
-        }
-
-        // Controla exibição do botão Voltar
-        if (perguntaAtual === 0) btnVoltar.classList.add('hidden');
-        else btnVoltar.classList.remove('hidden');
-
-        // Altera texto do botão na última pergunta
-        if (perguntaAtual === totalPassos - 1) btnAvancar.textContent = "Finalizar e Calcular";
-        else btnAvancar.textContent = "Avançar";
+ 
+    const trilho = barraProgresso ? barraProgresso.parentElement : null;
+    if (trilho) {
+        trilho.setAttribute('role', 'progressbar');
+        trilho.setAttribute('aria-valuemin', '0');
+        trilho.setAttribute('aria-valuemax', String(totalPassos));
+        trilho.setAttribute('aria-label', 'Progresso do questionário');
     }
-
-    // Gerencia o avanço das perguntas
-    function avancarQuiz() {
-        const selecionado = document.querySelector('input[name="q"]:checked');
-        if (!selecionado) {
-            alert("Por favor, selecione uma das alternativas antes de prosseguir.");
+ 
+    // =========================================================
+    // 4. PERGUNTAS
+    // =========================================================
+    function renderizarPergunta(moverFoco = true) {
+        target.replaceChildren();
+ 
+        const campo = document.createElement('fieldset');
+        campo.className = 'questao-card animated-fade';
+        campo.tabIndex = -1;
+ 
+        const legenda = document.createElement('legend');
+        legenda.className = 'questao-texto';
+        const forte = document.createElement('strong');
+        forte.textContent = `${perguntaAtual + 1}. ${perguntas[perguntaAtual]}`;
+        legenda.appendChild(forte);
+ 
+        const grupo = document.createElement('div');
+        grupo.className = 'alternativas-container';
+        OPCOES.forEach((op) => {
+            const rotulo = document.createElement('label');
+            rotulo.className = 'radio-option';
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.name = 'q';
+            input.value = op.valor;
+            if (respostas[perguntaAtual] === op.valor) input.checked = true;
+            rotulo.append(input, ` ${op.texto}`);
+            grupo.appendChild(rotulo);
+        });
+ 
+        campo.append(legenda, grupo);
+        target.appendChild(campo);
+ 
+        if (txtPassoAtual) txtPassoAtual.textContent = perguntaAtual + 1;
+        if (barraProgresso) barraProgresso.style.width = `${((perguntaAtual + 1) / totalPassos) * 100}%`;
+        if (trilho) {
+            trilho.setAttribute('aria-valuenow', String(perguntaAtual + 1));
+            trilho.setAttribute('aria-valuetext', `Pergunta ${perguntaAtual + 1} de ${totalPassos}`);
+        }
+ 
+        btnVoltar.classList.toggle('hidden', perguntaAtual === 0);
+        btnAvancar.textContent = perguntaAtual === totalPassos - 1 ? 'Ver resultado' : 'Avançar';
+ 
+        if (moverFoco) campo.focus();
+    }
+ 
+    function mostrarErro() {
+        const campo = target.querySelector('fieldset');
+        let erro = campo.querySelector('.erro-campo');
+        if (!erro) {
+            erro = document.createElement('p');
+            erro.className = 'erro-campo';
+            erro.setAttribute('role', 'alert');
+            campo.appendChild(erro);
+        }
+        erro.textContent = 'Escolha uma opção para continuar. Se preferir, marque "Prefiro não responder".';
+    }
+ 
+    function avancar() {
+        const marcada = document.querySelector('input[name="q"]:checked');
+        if (!marcada) {
+            mostrarErro();
             return;
         }
-
-        respostasUsuario[perguntaAtual] = parseInt(selecionado.value);
-
+        respostas[perguntaAtual] = marcada.value;
+ 
         if (perguntaAtual < totalPassos - 1) {
             perguntaAtual++;
             renderizarPergunta();
         } else {
-            exibirResultadosEGrafico();
+            exibirResultados();
         }
     }
-
-    // Processa os dados e plota as informações no gráfico
-    function exibirResultadosEGrafico() {
-        document.getElementById('risk-form').classList.add('hidden');
-        const dashSection = document.getElementById('dashboard-section');
-        if (dashSection) dashSection.classList.remove('hidden');
-
-        const contagem = { 0: 0, 1: 0, 2: 0, 3: 0 };
-        let scoreTotal = 0;
-        
-        respostasUsuario.forEach(val => {
-            contagem[val]++;
-            scoreTotal += val;
-        });
-
-        // Cálculos percentuais para o Gráfico
-        const pNao = Math.round((contagem[0] / totalPassos) * 100);
-        const pRaramente = Math.round((contagem[1] / totalPassos) * 100);
-        const pSim = Math.round((contagem[2] / totalPassos) * 100);
-        const pFrequente = Math.round((contagem[3] / totalPassos) * 100);
-
-        // Atualização visual das barras do gráfico incorporado
-        atualizarColunaGrafico('col-nao', 'val-nao', pNao, '#4a5568');
-        atualizarColunaGrafico('col-raramente', 'val-raramente', pRaramente, '#ecc94b');
-        atualizarColunaGrafico('col-sim', 'val-sim', pSim, '#ed8936');
-        atualizarColunaGrafico('col-frequentemente', 'val-frequentemente', pFrequente, '#e53e3e');
-
-        // Renderização dos Badges de Risco Baseados no Score Acumulado
-        const badge = document.getElementById('risk-result');
-        const conselho = document.getElementById('risk-advice');
-
-        if (scoreTotal <= 12) {
-            badge.textContent = "Risco Baixo / Monitoramento Preventivo";
-            badge.className = "result-badge badge-low";
-            badge.style.backgroundColor = "#2f855a";
-            conselho.textContent = "Os indicadores apontam um ambiente com baixa incidência de comportamentos de controle abusivo direto. Continue acompanhando os conteúdos informativos para fortalecer sua autonomia.";
-        } else if (scoreTotal <= 28) {
-            badge.textContent = "Risco Moderado / Sinais Críticos Cadastrados";
-            badge.className = "result-badge badge-medium";
-            badge.style.backgroundColor = "#dd6b20";
-            conselho.textContent = "Atenção redobrada. Foram identificados múltiplos fatores esporádicos de intimidação ou restrição de autonomia. Recomendamos buscar orientação preventiva ou ligar de forma sigilosa para o Ligue 180.";
-        } else {
-            badge.textContent = "Risco Severo Elevado / Alerta de Emergência Urgente";
-            badge.className = "result-badge badge-high";
-            badge.style.backgroundColor = "#c53030";
-            conselho.textContent = "Sinais graves e de alta recorrência estrutural detectados. Há risco iminente à integridade física. Busque auxílio imediato em uma Delegacia da Mulher (DEAM) e acione as autoridades competentes pelos números 180 ou 190.";
-        }
-
-        // Armazena e exibe dados no Histórico Local
-        salvarNoHistoricoLocal(scoreTotal);
-        if (dashSection) dashSection.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function atualizarColunaGrafico(idColuna, idValor, porcentagem, cor) {
-        const coluna = document.getElementById(idColuna);
-        const texto = document.getElementById(idValor);
-        if (coluna && texto) {
-            coluna.style.height = `${Math.max(porcentagem, 8)}%`; // Evita que texto suma se der 0%
-            coluna.style.backgroundColor = cor;
-            texto.textContent = `${porcentagem}%`;
-        }
-    }
-
-    function salvarNoHistoricoLocal(score) {
-        let historico = JSON.parse(localStorage.getItem('historico_simulacoes')) || [];
-        let textoStatus = score <= 12 ? "Risco Baixo" : score <= 28 ? "Risco Moderado" : "Risco Severo";
-        
-        const dataAtual = new Date();
-        const dataFormatada = `${dataAtual.getDate().toString().padStart(2, '0')}/${(dataAtual.getMonth()+1).toString().padStart(2, '0')}/${dataAtual.getFullYear()} às ${dataAtual.getHours().toString().padStart(2, '0')}:${dataAtual.getMinutes().toString().padStart(2, '0')}`;
-        
-        historico.push({ data: dataFormatada, status: textoStatus, pontos: score });
-        localStorage.setItem('historico_simulacoes', JSON.stringify(historico));
-        atualizarExibicaoHistorico();
-    }
-
-    function atualizarExibicaoHistorico() {
-        const secaoHist = document.getElementById('historico-consultas');
-        const lista = document.getElementById('lista-historico');
-        if (!secaoHist || !lista) return;
-        
-        let historico = JSON.parse(localStorage.getItem('historico_simulacoes')) || [];
-
-        if (historico.length > 0) {
-            secaoHist.classList.remove('hidden');
-            lista.innerHTML = "";
-            historico.forEach(item => {
-                const li = document.createElement('li');
-                li.style.padding = "0.5rem 0";
-                li.style.borderBottom = "1px dashed #ebdada";
-                li.style.fontSize = "0.9rem";
-                li.innerHTML = `📅 <strong>${item.data}</strong> - Avaliação: <span style="color:var(--cor-primaria); font-weight:700;">${item.status}</span> (${item.pontos} pontos acumulados)`;
-                lista.appendChild(li);
-            });
-        } else {
-            secaoHist.classList.add('hidden');
-        }
-    }
-
-    // Ouvintes de Eventos dos Botões de Navegação do Quiz
-    if (btnAvancar) btnAvancar.addEventListener('click', avancarQuiz);
-    if (btnVoltar) btnVoltar.addEventListener('click', () => {
+ 
+    function voltar() {
+        const marcada = document.querySelector('input[name="q"]:checked');
+        if (marcada) respostas[perguntaAtual] = marcada.value;
         if (perguntaAtual > 0) {
             perguntaAtual--;
             renderizarPergunta();
         }
-    });
-
-    // Ouvinte para Limpeza de Histórico
-    const btnLimpar = document.getElementById('btn-limpar-historico');
-    if (btnLimpar) {
-        btnLimpar.addEventListener('click', function() {
-            if (confirm("Tem certeza que deseja apagar permanentemente todos os seus registros de simulação locais?")) {
-                localStorage.removeItem('historico_simulacoes');
-                atualizarExibicaoHistorico();
+    }
+ 
+    // =========================================================
+    // 5. RESULTADO
+    // =========================================================
+    function calcular() {
+        const contagem = [0, 0, 0, 0];
+        let score = 0;
+        let puladas = 0;
+        respostas.forEach((v) => {
+            if (v === 'pular') {
+                puladas++;
+            } else {
+                const n = Number(v);
+                contagem[n]++;
+                score += n;
             }
         });
+        const graves = GRAVES.filter((i) => Number(respostas[i]) >= 1).length;
+ 
+        let nivel = 'poucos';
+        if (score > LIMITE_URGENTE || graves >= 2) nivel = 'urgente';
+        else if (score > LIMITE_ALERTA || graves >= 1) nivel = 'alerta';
+ 
+        return { contagem, puladas, nivel };
     }
-
-    // 2. Lógica Interativa: Simulador de Conversão Urbana de Metros
+ 
+    function atualizarColuna(idColuna, idValor, porcentagem, cor) {
+        const coluna = document.getElementById(idColuna);
+        const texto = document.getElementById(idValor);
+        if (!coluna || !texto) return;
+        coluna.style.height = `${Math.max(porcentagem, 8)}%`; // evita sumir o texto quando for 0%
+        coluna.style.backgroundColor = cor;
+        texto.textContent = `${porcentagem}%`;
+    }
+ 
+    function criarContatos() {
+        const frag = document.createDocumentFragment();
+        [['Ligue 180', 'tel:180'], ['Ligue 190 (emergência)', 'tel:190']].forEach(([txt, href], i) => {
+            if (i) frag.append(' · ');
+            const link = document.createElement('a');
+            link.href = href;
+            link.textContent = txt;
+            frag.appendChild(link);
+        });
+        return frag;
+    }
+ 
+    function garantirBotaoRefazer() {
+        if (document.getElementById('btn-refazer')) return;
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.id = 'btn-refazer';
+        botao.className = 'btn-nav btn-back';
+        botao.textContent = 'Refazer o questionário';
+        botao.addEventListener('click', refazer);
+        conselho.parentElement.appendChild(botao);
+    }
+ 
+    function exibirResultados() {
+        quiz.classList.add('hidden');
+        dash.classList.remove('hidden');
+ 
+        const { contagem, puladas, nivel } = calcular();
+        const respondidas = totalPassos - puladas;
+        const pct = (n) => (respondidas ? Math.round((n / respondidas) * 100) : 0);
+        const [pNao, pRara, pAs, pFreq] = contagem.map(pct);
+ 
+        atualizarColuna('col-nao', 'val-nao', pNao, '#4a5568');
+        atualizarColuna('col-raramente', 'val-raramente', pRara, '#ecc94b');
+        atualizarColuna('col-sim', 'val-sim', pAs, '#ed8936');
+        atualizarColuna('col-frequentemente', 'val-frequentemente', pFreq, '#e53e3e');
+ 
+        const grafico = dash.querySelector('.chart-axis-container');
+        if (grafico) {
+            grafico.setAttribute('role', 'img');
+            grafico.setAttribute('aria-label',
+                `Respostas: Não ${pNao}%, Raramente ${pRara}%, Às vezes ${pAs}%, Frequentemente ${pFreq}%.`);
+        }
+ 
+        const m = MENSAGENS[nivel];
+        badge.textContent = m.titulo;
+        badge.className = `result-badge ${m.classe}`;
+ 
+        const quebra = () => document.createElement('br');
+        const nota = document.createElement('small');
+        nota.textContent = puladas
+            ? `${NOTA} ${puladas} pergunta(s) sem resposta: o resultado considera só as respondidas.`
+            : NOTA;
+        conselho.replaceChildren(m.texto, quebra(), criarContatos(), quebra(), nota);
+ 
+        garantirBotaoRefazer();
+ 
+        const titulo = dash.querySelector('h3');
+        if (titulo) {
+            titulo.tabIndex = -1;
+            titulo.focus();
+        }
+    }
+ 
+    function refazer() {
+        respostas.fill(null);
+        perguntaAtual = 0;
+        dash.classList.add('hidden');
+        quiz.classList.remove('hidden');
+        renderizarPergunta();
+    }
+ 
+    btnAvancar.addEventListener('click', avancar);
+    btnVoltar.addEventListener('click', voltar);
+ 
+    // =========================================================
+    // 6. SIMULADOR DE DISTÂNCIA (medidas protetivas)
+    // =========================================================
     const btnMedidas = document.getElementById('btn-calcular-metros');
-    if (btnMedidas) {
-        btnMedidas.addEventListener('click', function() {
-            const inputMetros = document.getElementById('input-metros');
-            const outputDistancia = document.getElementById('output-distancia');
-            const m = parseInt(inputMetros.value);
-            
-            if (!m || m <= 0) {
-                alert("Insira uma distância válida em metros maior que zero.");
+    const inputMetros = document.getElementById('input-metros');
+    const saidaDistancia = document.getElementById('output-distancia');
+ 
+    if (btnMedidas && inputMetros && saidaDistancia) {
+        saidaDistancia.setAttribute('aria-live', 'polite');
+        btnMedidas.addEventListener('click', () => {
+            const m = Number(inputMetros.value);
+            if (!Number.isFinite(m) || m <= 0) {
+                saidaDistancia.textContent = 'Digite uma distância em metros maior que zero.';
                 return;
             }
-            const quarteiroes = (m / 100).toFixed(1);
-            const campos = (m / 105).toFixed(1);
-            outputDistancia.innerHTML = `📏 A distância de <strong>${m}m</strong> equivale a aproximadamente <strong>${quarteiroes}</strong> quarteirões urbanos padrão ou a extensão longitudinal de <strong>${campos}</strong> campos de futebol oficiais.`;
+            const um = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            saidaDistancia.textContent =
+                `${m} m equivalem a cerca de ${um(m / 100)} quarteirões (de 100 m) ou ${um(m / 105)} campos de futebol (de 105 m). ` +
+                'São comparações aproximadas: vale a distância determinada pelo juiz.';
         });
     }
-
-    // Execução Inicial
-    renderizarPergunta();
-    atualizarExibicaoHistorico();
+ 
+    // =========================================================
+    // 7. INÍCIO
+    // =========================================================
+    renderizarPergunta(false);
 });
+ 
