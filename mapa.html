@@ -3,62 +3,67 @@
 <html lang="pt-BR">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
 
     <title>Dashboard</title>
 
     <link rel="stylesheet" href="style.css">
 
+    <style>
+        .hidden {
+            display: none !important;
+        }
+
+        .bar-track {
+            height: 14px;
+            background: #eee5f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .bar-track div {
+            height: 100%;
+            background: #654276;
+        }
+    </style>
 </head>
 
 <body>
 
     <div class="botoes-emergencia-container">
 
-        <a href="https://www.google.com.br/"
+        <a class="btn-emergencia"
+           href="https://www.google.com.br/"
            id="btn-escape"
-           class="btn-emergencia"
            rel="noreferrer">
             Saída rápida (ESC)
         </a>
 
-        <a href="tel:180" class="btn-emergencia">
+        <a class="btn-emergencia" href="tel:180">
             Ligue 180
         </a>
 
-        <a href="tel:190"
-           class="btn-emergencia btn-policia">
+        <a class="btn-emergencia btn-policia" href="tel:190">
             190 — Emergência
         </a>
 
     </div>
 
     <header>
-
         <div class="header-container">
 
             <h1>Consciência &amp; Proteção</h1>
 
             <nav>
-
                 <ul>
-
                     <li>
-                        <a href="index.html">
-                            Informações
-                        </a>
+                        <a href="index.html">Informações</a>
                     </li>
 
                     <li>
-                        <a href="painel.html">
-                            Formulário
-                        </a>
+                        <a href="painel.html">Formulário</a>
                     </li>
 
                     <li>
@@ -68,13 +73,10 @@
                             Dashboard
                         </a>
                     </li>
-
                 </ul>
-
             </nav>
 
         </div>
-
     </header>
 
     <main>
@@ -85,42 +87,13 @@
             seguro, se possível.
         </p>
 
-        <section id="seletor-regiao"
-                 class="welcome-section">
+        <section class="welcome-section" id="seletor-regiao">
 
-            <h2>Painel Estatístico de Feminicídios — 2026</h2>
-
-            <p>
-                Entre janeiro e julho de 2026, o Brasil
-                registrou 848 vítimas de feminicídio,
-                uma média de 4 vítimas por dia.
-                No mesmo período de 2025, foram registradas
-                876 vítimas, representando uma redução
-                de 3,2%.
-            </p>
+            <h2>Painel estatístico de feminicídios — 2026</h2>
 
             <p>
-                Selecione uma região para consultar os
-                registros por estado e a comparação com
-                o mesmo período de 2025.
-            </p>
-
-            <p class="notice">
-
-                Fonte:
-
-                <a href="https://www.gov.br/mj/pt-br/assuntos/noticias/numero-de-feminicidios-cai-no-brasil-nos-primeiros-sete-meses-de-2026"
-                   target="_blank"
-                   rel="noopener noreferrer">
-
-                    Ministério da Justiça e Segurança Pública
-                    — Sinesp, 2026
-
-                </a>.
-
-                Dados parciais de janeiro a julho de 2026,
-                sujeitos a atualizações.
-
+                Selecione uma região para consultar
+                o comparativo de janeiro a julho.
             </p>
 
             <div class="regioes-grid">
@@ -154,29 +127,14 @@
 
         </section>
 
-        <section id="painel-dados" class="hidden">
+        <section class="hidden" id="painel-dados">
 
             <h2 id="titulo-regiao"></h2>
 
             <p class="notice">
-
-                Período: janeiro a julho de 2026.
-
-                Fonte:
-
-                <a href="https://www.gov.br/mj/pt-br/assuntos/noticias/numero-de-feminicidios-cai-no-brasil-nos-primeiros-sete-meses-de-2026"
-                   target="_blank"
-                   rel="noopener noreferrer">
-
-                    Ministério da Justiça e Segurança Pública
-                    — Sinesp
-
-                </a>.
-
-                A média diária considera os 212 dias
-                do período analisado. Os dados podem
-                sofrer atualizações.
-
+                Base anterior de 2026: números ainda não
+                validados em fonte oficial. Não utilizar
+                como estatística confirmada.
             </p>
 
             <button id="btn-voltar">
@@ -189,7 +147,9 @@
 
                 <article class="chart-card">
 
-                    <h3>Vítimas de feminicídio por estado</h3>
+                    <h3>
+                        Comparação regional — 2025 e 2026
+                    </h3>
 
                     <div id="chartTaxa"></div>
 
@@ -197,7 +157,7 @@
 
                 <article class="chart-card">
 
-                    <h3>Proporção dos casos da região</h3>
+                    <h3>Participação no total nacional</h3>
 
                     <div id="chartAbsoluto"></div>
 
@@ -207,26 +167,17 @@
 
             <section class="table-section">
 
-                <h3>Comparativo de feminicídios</h3>
-
-                <p>Janeiro a julho de cada ano.</p>
+                <h3>Comparativo regional</h3>
 
                 <table>
 
                     <thead>
-
                         <tr>
-
-                            <th>UF</th>
-
-                            <th>Vítimas em 2026</th>
-
-                            <th>Vítimas em 2025</th>
-
-                            <th>Variação (%)</th>
-
+                            <th>Região</th>
+                            <th>2025</th>
+                            <th>2026</th>
+                            <th>Variação</th>
                         </tr>
-
                     </thead>
 
                     <tbody id="tabela-corpo"></tbody>
@@ -240,15 +191,13 @@
     </main>
 
     <footer>
-
         Projeto de Extensão — Consciência &amp; Proteção · 2026
-
     </footer>
 
     <script src="mapa.js"></script>
-
     <script src="escape.js"></script>
 
 </body>
 
 </html>
+
